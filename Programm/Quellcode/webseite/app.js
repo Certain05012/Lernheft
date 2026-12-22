@@ -116,8 +116,9 @@ Daten.bereit.then(function () {
               <p class="einst-hinweis">Tippen heisst: kurz auf die Schreibfläche und wieder weg, ohne zu wischen.</p>
               <div class="einst-gruppe">${fingerGesten.map(gestenZeile).join('')}</div>
               <h3>Apple Pencil</h3>
-              <p class="einst-hinweis">Doppelt tippen und Zusammendrücken meldet das iPad nur an die iPad-App, nicht an Safari und die Web-App.</p>
+              <p class="einst-hinweis">Doppelt tippen und Zusammendrücken meldet das iPad nur an die iPad-App, nicht an Safari und die Web-App. Doppelt tippen können Pencil 2 und Pencil Pro, Zusammendrücken nur der Pencil Pro.</p>
               <div class="einst-gruppe">${pencilGesten.map(gestenZeile).join('')}</div>
+              ${window.Capacitor ? '<p class="einst-hinweis" data-pencil-test role="status">Zum Prüfen: jetzt am Pencil doppelt tippen oder ihn zusammendrücken.</p>' : ''}
               <div class="einst-knoepfe"><button type="button" class="btn-leise klein" data-tu="gesten-null">Gesten zurücksetzen</button></div>
             </section>
             <section data-seite="aussehen" ${start === 'aussehen' ? '' : 'hidden'}>
@@ -178,6 +179,16 @@ Daten.bereit.then(function () {
         const stabil = () => { nenne('stabilAnzeige').textContent = Math.round(nenne('stabil').value) + ' %'; };
         stabil();
         nenne('stabil').addEventListener('input', stabil);
+        // Pencil prüfen (iPad-App): zeigt, welche Geste ankommt; ausgeführt wird sie hier nicht (dokument.js)
+        const pruefe = d.querySelector('[data-pencil-test]');
+        if (pruefe) {
+          const melde = ev => {
+            if (!pruefe.isConnected) { window.removeEventListener('lh-pencil', melde); return; }
+            const art = ev.detail && ev.detail.art || ev.detail;
+            pruefe.textContent = `Erkannt um ${new Date().toLocaleTimeString('de-CH')}: ${art === 'druecken' ? 'zusammengedrückt' : 'doppelt getippt'} ✓`;
+          };
+          window.addEventListener('lh-pencil', melde);
+        }
         // Jede Änderung gilt sofort
         d.addEventListener('change', ev => {
           const k = ev.target, n = k.name;

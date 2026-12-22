@@ -1,6 +1,6 @@
 # Veröffentlicht die Web-App fürs iPad auf GitHub Pages: https://certain05012.github.io/Lernheft/
 # Gebaut mit Programm/Quellcode/ipad/baue.js web (Oberfläche + Ablage + Abgleich mit OneDrive/Dropbox + Service Worker).
-# In Safari öffnen, Teilen › "Zum Home-Bildschirm", Anleitung: docs/iPad-Web-App.md
+# In Safari öffnen, Teilen › "Zum Home-Bildschirm", Anleitung: Apple/Web-App.md
 name: Web-App veröffentlichen
 on:
   push:

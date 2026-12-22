@@ -1,48 +1,64 @@
-# Baut das Windows-Paket und veröffentlicht ein Release.
+# Baut die Windows-App und die iPad-App und veröffentlicht beide als Release.
 # Von selbst, sobald auf main eine neue Version liegt (Programm/Quellcode/app/package.json geändert und für diese
 # Version gibt es noch kein Release): der Tag v<Version> wird dabei angelegt. Ebenso beim Pushen eines Tags v<Version>
-# oder von Hand (Actions › Release › Run workflow; baut das Paket der aktuellen Version neu).
-# Gebaut wird wie am eigenen PC: npm run verteilen, npm run paket. Die Notizen kommen aus docs/Release-<Version>.md.
-# Die Web-App fürs iPad veröffentlicht pages.yml (bei Änderungen auf main).
-name: Release (Windows-Paket)
+# oder von Hand (Actions › Release › Run workflow; baut die Pakete der aktuellen Version neu).
+#   windows          npm run verteilen, npm run paket -> Lernheft-<Version>-Windows.zip
+#   ipad             auf einem Mac: ipad/baue-ipa.sh -> Lernheft.ipa (unsigniert, für Sideloadly)
+#   veroeffentlichen Release mit beiden Dateien; die IPA liegt danach auch im Ordner Apple (Commit auf main)
+# Die Notizen kommen aus docs/Versionen/<Version>.md. Die Web-App fürs iPad veröffentlicht pages.yml.
+name: Release (Windows und iPad)
 on:
   push:
     branches: [main]
     tags: ['v*']
     paths:
       - 'Programm/Quellcode/app/package.json'
+      - 'Programm/Quellcode/ipad/ios/**'
+      - 'Programm/Quellcode/ipad/baue-ipa.sh'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: release
   cancel-in-progress: false
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      bauen: ${{ steps.version.outputs.bauen }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version bestimmen
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(node -p "require('./Programm/Quellcode/app/package.json').version")"
+          i="$(node -p "require('./Programm/Quellcode/ipad/package.json').version")"
+          tag="v$v"
+          if [ "$v" != "$i" ]; then echo "Versionen verschieden: app $v, ipad $i"; exit 1; fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then echo "Tag $GITHUB_REF_NAME passt nicht zur Version $v in Programm/Quellcode/app/package.json"; exit 1; fi
+          if [ ! -f "docs/Versionen/$v.md" ]; then echo "docs/Versionen/$v.md fehlt: ohne Notizen kein Release"; exit 1; fi
+          bauen=true
+          # Auf main: nur, wenn es das Release noch nicht gibt (sonst löste jede Änderung einen Bau aus)
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ] && gh release view "$tag" >/dev/null 2>&1; then bauen=false; echo "Release $tag gibt es schon."; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "bauen=$bauen" >> "$GITHUB_OUTPUT"
+
   windows:
+    needs: version
+    if: needs.version.outputs.bauen == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Version bestimmen
-        id: version
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          v="$(node -p "require('./Programm/Quellcode/app/package.json').version")"
-          tag="v$v"
-          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then echo "Tag $GITHUB_REF_NAME passt nicht zur Version $v in Programm/Quellcode/app/package.json"; exit 1; fi
-          if [ ! -f "docs/Release-$v.md" ]; then echo "docs/Release-$v.md fehlt: ohne Notizen kein Release"; exit 1; fi
-          bauen=true
-          # Auf main: nur, wenn es das Release noch nicht gibt (sonst löste jede Änderung an package.json einen Bau aus)
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ] && gh release view "$tag" >/dev/null 2>&1; then bauen=false; echo "Release $tag gibt es schon."; fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "bauen=$bauen" >> "$GITHUB_OUTPUT"
       - name: Tests (iPad-Teile, Formerkennung)
-        if: steps.version.outputs.bauen == 'true'
         shell: bash
         run: |
           cd Programm/Quellcode/ipad
@@ -51,7 +67,6 @@ jobs:
           cd ../app
           node test/formen.js
       - name: Windows-App bauen
-        if: steps.version.outputs.bauen == 'true'
         working-directory: Programm/Quellcode/app
         shell: bash
         env:
@@ -60,19 +75,74 @@ jobs:
           npm ci || npm install
           npm run verteilen
           npm run paket
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Veroeffentlichen/Lernheft-${{ needs.version.outputs.version }}-Windows.zip
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
+
+  ipad:
+    needs: version
+    if: needs.version.outputs.bauen == 'true'
+    # Capacitor 8 braucht Xcode 26
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: iPad-App bauen
+        working-directory: Programm/Quellcode/ipad
+        run: |
+          xcodebuild -version
+          npm ci --ignore-scripts
+          bash baue-ipa.sh "$RUNNER_TEMP/Lernheft.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipad
+          path: ${{ runner.temp }}/Lernheft.ipa
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
+
+  veroeffentlichen:
+    needs: [version, windows, ipad]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      V: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: pakete
+      - name: IPA in den Ordner Apple legen
+        run: |
+          cp pakete/ipad/Lernheft.ipa Apple/Lernheft.ipa
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Apple/Lernheft.ipa
+          if git diff --cached --quiet; then echo "Unverändert."; exit 0; fi
+          git commit -m "iPad-App $V: Apple/Lernheft.ipa (von GitHub gebaut)"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase origin main; done
+          exit 1
       - name: Release veröffentlichen
-        if: steps.version.outputs.bauen == 'true'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          V: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          zip="Veroeffentlichen/Lernheft-$V-Windows.zip"
-          ls -l "$zip"
+          zip="pakete/windows/Lernheft-$V-Windows.zip"
+          ipa="pakete/Lernheft-$V-iPad.ipa"
+          cp pakete/ipad/Lernheft.ipa "$ipa"
+          ls -l "$zip" "$ipa"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$zip" --clobber
-            gh release edit "$TAG" --title "Lernheft $V" --notes-file "docs/Release-$V.md"
+            gh release upload "$TAG" "$zip" "$ipa" --clobber
+            gh release edit "$TAG" --title "Lernheft $V" --notes-file "docs/Versionen/$V.md"
           else
-            gh release create "$TAG" "$zip" --title "Lernheft $V" --notes-file "docs/Release-$V.md" --target "$GITHUB_SHA"
+            gh release create "$TAG" "$zip" "$ipa" --title "Lernheft $V" --notes-file "docs/Versionen/$V.md" --target "$GITHUB_SHA"
           fi

@@ -768,12 +768,21 @@ Daten.bereit.then(function () {
     if (sichtbar) meldeFokus();
   }
 
-  // Apple Pencil (nur iPad-App, Sicherung.swift LernheftViewController): Doppeltippen und Zusammendrücken
+  // Apple Pencil (nur iPad-App, Sicherung.swift LernheftViewController): Doppeltippen und Zusammendrücken.
+  // detail: { art: 'doppeltipp' | 'druecken', pos?: [x, y] = wo der Stift über dem Bildschirm schwebt }, früher nur die Art
   window.addEventListener('lh-pencil', e => {
+    const d = e.detail && typeof e.detail === 'object' ? e.detail : { art: e.detail };
+    // Ein Dialog ist offen: in den Einstellungen zeigt er die Geste nur an (Pencil prüfen), das Werkzeug dahinter bleibt
+    if (document.querySelector('dialog[open]')) return;
     const f = geladen.get(fokusId());
     const lw = f && f.leinwand();
     if (!lw || !sichtbar) return;
-    lw.geste(e.detail === 'druecken' ? 'pencilDruecken' : 'pencilDoppel');
+    let pos = null;
+    if (Array.isArray(d.pos) && lw.el) {
+      const r = lw.el.getBoundingClientRect(), x = d.pos[0] - r.left, y = d.pos[1] - r.top;
+      if (x >= 0 && y >= 0 && x <= r.width && y <= r.height) pos = [x, y];
+    }
+    lw.geste(d.art === 'druecken' ? 'pencilDruecken' : 'pencilDoppel', pos);
   });
 
   /* ---------- Vollbild: nur die Blätter (auch zwei nebeneinander), mit einer schwebenden Werkzeugleiste ---------- */

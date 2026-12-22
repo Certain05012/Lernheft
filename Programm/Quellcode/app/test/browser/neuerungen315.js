@@ -23,9 +23,9 @@ const AUS = ausgabe('neuerungen315');
     window.__bild = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
     window.__warte = ms => new Promise(f => setTimeout(f, ms));
     // Strich zeichnen; mitten = Funktion, die vor dem Absetzen läuft (der Strich liegt dann noch auf der Live-Ebene)
-    window.__strich = async (pts, mitten) => {
+    window.__strich = async (pts, mitten, ms = 2) => {
       __ev('pointerdown', pts[0][0], pts[0][1], pts[0][2]);
-      for (const q of pts.slice(1)) { await __warte(2); __ev('pointermove', q[0], q[1], q[2]); }
+      for (const q of pts.slice(1)) { await __warte(ms); __ev('pointermove', q[0], q[1], q[2]); }
       await __bild();
       const m = mitten ? mitten() : null;
       const l = pts[pts.length - 1];
@@ -126,9 +126,10 @@ const AUS = ausgabe('neuerungen315');
   await page.evaluate(() => { const lw = Dokument.leinwand(); lw.einst.halteForm = false; lw.setzeStiftWert('fueller', 'stabil', 27); });
 
   /* ===== 3. Regler wirken auf den Strich: Druckempfindlichkeit, Schärfe der Spitze, Stabilisierung ===== */
+  // langsam (40 ms je 5 px): schnelle Züge macht der Füller feiner, das mischte sich sonst in die Druckwerte
   const druckLauf = async (werte, y) => {
     await page.evaluate(w => { const lw = Dokument.leinwand(); for (const k of Object.keys(w)) lw.setzeStiftWert('fueller', k, w[k]); }, werte);
-    await page.evaluate(p => __strich(p), lin(250, y, 650, y, 80, t => 0.15 + 0.7 * t));
+    await page.evaluate(p => __strich(p, null, 40), lin(250, y, 650, y, 80, t => 0.15 + 0.7 * t));
     return page.evaluate(() => { const s = __liste()[__liste().length - 1], d = s.p.map(q => q[2]), mitte = d.slice(20, d.length - 20); return { erster: d[0], letzter: d[d.length - 1], min: Math.min(...mitte), max: Math.max(...mitte), n: d.length, l: s.l || '' }; });
   };
   const d0 = await druckLauf({ schaerfe: 0, druck: 0, stabil: 27 }, 300), d50 = await druckLauf({ schaerfe: 0, druck: 50 }, 320), d100 = await druckLauf({ schaerfe: 0, druck: 100 }, 340);

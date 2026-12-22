@@ -7,13 +7,15 @@ und PC auf derselben Seite, werden beide Fassungen zusammengeführt.
 
 Adresse: **<https://certain05012.github.io/Lernheft/>**
 
-| | Web-App (diese Anleitung) | iPad-App ([Anleitung](../Programm/Quellcode/ipad/ANLEITUNG.md)) |
+| | Web-App (diese Anleitung) | iPad-App ([Anleitung](README.md)) |
 |---|---|---|
-| Brauchst du einen Mac? | nein | ja (Xcode) |
+| Brauchst du einen Mac? | nein | nein (Installation am Windows-PC mit Sideloadly) |
+| Apple Pencil: doppelt tippen, zusammendrücken | nein (Safari meldet sie nicht) | ja |
+| Gültigkeit | unbegrenzt | 7 Tage, wird am PC erneuert (kostenlose Apple-ID) |
 | Abgleich mit dem PC | Dropbox oder OneDrive, automatisch | Dropbox oder OneDrive, automatisch |
 | Offline | ja | ja |
 | iCloud Drive | Sicherung als Datei, von Hand | Sicherung in einen Ordner, automatisch |
-| Updates | kommen von selbst | neu bauen und installieren |
+| Updates | kommen von selbst | neue IPA mit Sideloadly installieren |
 
 ---
 
@@ -96,7 +98,7 @@ Danach startet das Lernheft sofort, auch im Flugmodus. Die Anmeldung bei Dropbox
   sich nach wenigen Sekunden damit neu (vorher wird alles gesichert). Ist sie schon länger offen, übernimmt sie die
   neue Version, sobald du in die App zurückkehrst, oder über den Knopf „Neu laden“ im Hinweis. Welche Version läuft,
   steht im Menü › Dropbox.
-- **Gesten:** zwei Finger tippen = Rückgängig, drei Finger tippen = Wiederholen, zwei Finger halten oder ein Finger lange halten = Menü der Seite (Rückgängig, Bild einfügen, Seite drehen, Seiten, Gesten, Werkzeugleiste). Einstellbar im Stift-Panel › Gesten. Doppeltippen und Zusammendrücken am Apple Pencil gibt Safari nicht an Webseiten weiter, das geht nur in der iPad-App.
+- **Gesten:** zwei Finger tippen = Rückgängig, drei Finger tippen = Wiederholen, zwei Finger halten oder ein Finger lange halten = Menü der Seite (Rückgängig, Bild einfügen, Seite drehen, Seiten, Gesten, Werkzeugleiste). Einstellbar unter Einstellungen › Gesten. Doppeltippen und Zusammendrücken am Apple Pencil gibt Safari nicht an Webseiten weiter, das geht nur in der iPad-App.
 - **120 Hz:** Safari zeichnet Webseiten auf dem iPad sonst mit 60 Bildern pro Sekunde. Einstellungen › Apps › Safari › Erweitert › Feature Flags › „Prefer Page Rendering Updates near 60fps“ ausschalten, dann läuft das Lernheft auf iPads mit ProMotion mit 120.
 - **Platz:** Dropbox Basic hat 2 GB. Notizen sind klein (eine voll beschriebene Seite etwa 80 KB, also rund 25 000 volle Seiten in 2 GB), den meisten Platz brauchen die PDFs der Skripte. Auf dem iPad liegt nur die Handschrift der offenen Dokumente im Arbeitsspeicher, auch grosse Bibliotheken bleiben flüssig.
 
@@ -185,7 +187,7 @@ Die Datei (`Lernheft-Sicherung <Datum>.lernheft`) enthält alle Notizen und Eins
   iCloud Drive. Im Lernheft: Menü › Speicherort › **Sicherung importieren**.
 - **Ganz ohne Cloud:** beim ersten Start „Ohne Cloud nutzen“ wählen. Dann ist diese Datei der einzige Weg, Notizen
   zwischen iPad und PC zu bringen. Die automatische Sicherung in einen iCloud-Ordner hat nur die
-  [iPad-App](../Programm/Quellcode/ipad/ANLEITUNG.md).
+  [iPad-App](README.md).
 
 ---
 

@@ -1,4 +1,7 @@
-# Lernheft auf dem iPad: Anleitung
+# Die App selbst bauen (Mac mit Xcode)
+
+> **Das brauchst du normalerweise nicht:** GitHub baut die App bei jeder Version selbst, installiert wird sie am Windows-PC
+> mit [Sideloadly](README.md). Diese Anleitung ist für alle, die am Code arbeiten oder einen Mac haben.
 
 Die iPad-App ist dieselbe Oberfläche wie am PC, eingepackt als echte App (Capacitor). Sie arbeitet mit einer eigenen Kopie
 der Bibliothek auf dem iPad, auch ohne Netz, und gleicht sie mit dem Lernheft-Ordner in deinem **OneDrive** oder deiner
@@ -13,63 +16,9 @@ Am PC muss der Speicherort des Lernhefts im selben Cloud-Ordner liegen: im Lernh
 
 ---
 
-## Schritt 1a: App bei Microsoft eintragen (nur für OneDrive; einmalig, etwa 5 Minuten, am PC)
+## Schritt 1: Kennung für die Cloud holen (einmalig, am PC)
 
-Damit sich die App mit deinem Microsoft-Konto anmelden darf, braucht sie eine Kennung von Microsoft. Kostenlos.
-
-1. Öffne <https://entra.microsoft.com> und melde dich mit **deinem Microsoft-Konto** an (dasselbe wie für OneDrive).
-   Falls Microsoft fragt, ob ein Verzeichnis angelegt werden soll: ja (kostenlos).
-2. Links: **Anwendungen › App-Registrierungen** (englisch: *Applications › App registrations*) › **Neue Registrierung**.
-3. Ausfüllen:
-   - Name: `Lernheft`
-   - Unterstützte Kontotypen: **Nur persönliche Microsoft-Konten** (*Personal Microsoft accounts only*)
-   - Umleitungs-URI: leer lassen
-   - **Registrieren**
-4. Auf der Übersichtsseite steht die **Anwendungs-ID (Client-ID)**, z. B. `1a2b3c4d-…`. Kopieren und mir schicken
-   (oder selbst in `web/konfig.js` bei `clientId` eintragen). Sie ist kein Geheimnis.
-5. Links **Authentifizierung** › **Plattform hinzufügen** › **Mobilgerät- und Desktopanwendungen**
-   (*Mobile and desktop applications*) › bei „Benutzerdefinierte Umleitungs-URIs“ eintragen:
-   ```
-   ch.lernheft.app://auth
-   ```
-   › **Konfigurieren**.
-6. Nur wenn du die App auch am PC im Browser ausprobieren willst: nochmal **Plattform hinzufügen** › **Single-Page-Anwendung** ›
-   `http://localhost:47830/` › **Konfigurieren**.
-7. Links **API-Berechtigungen** › **Berechtigung hinzufügen** › **Microsoft Graph** › **Delegierte Berechtigungen** ›
-   `Files.ReadWrite` und `offline_access` anhaken › **Berechtigungen hinzufügen**. (Eine Zustimmung durch einen
-   Administrator ist bei persönlichen Konten nicht nötig; du bestätigst beim ersten Anmelden selbst.)
-
-Die App darf damit nur auf deine Dateien in OneDrive zugreifen, und nur, nachdem du dich auf dem iPad angemeldet hast.
-
----
-
-## Schritt 1b: App bei Dropbox eintragen (nur für Dropbox; einmalig, etwa 5 Minuten, am PC)
-
-Damit sich die App mit deinem Dropbox-Konto anmelden darf, braucht sie einen App-Schlüssel von Dropbox. Kostenlos.
-
-1. Öffne <https://www.dropbox.com/developers/apps> und melde dich mit **deinem Dropbox-Konto** an.
-2. **Create app**:
-   - *Choose an API*: **Scoped access**
-   - *Choose the type of access*: **App folder** (die App sieht nur ihren eigenen Ordner `Dropbox\Apps\<Name der App>`, sonst nichts in deiner Dropbox; am PC liegt der Speicherort dann in `Dropbox\Apps\<Name der App>\Lernheft`, Reihenfolge siehe [docs/iPad-Web-App.md](../../../docs/iPad-Web-App.md#2-reihenfolge-damit-nichts-durcheinanderkommt))
-   - *Name your app*: z. B. `Lernheft-deinname` (der Name muss bei Dropbox einmalig sein)
-   - **Create app**
-3. Reiter **Permissions**: `files.metadata.read`, `files.content.read` und `files.content.write` anhaken › unten
-   **Submit**. (Mehr braucht die App nicht. `account_info.read` ist schon an, damit zeigt sie deinen Namen.)
-4. Reiter **Settings**:
-   - **App key** kopieren und mir schicken (oder selbst in `web/konfig.js` bei `dropboxAppKey` eintragen). Er ist kein
-     Geheimnis. Das **App secret** brauchst du nicht, gib es nicht weiter.
-   - Bei **OAuth 2 › Redirect URIs** eintragen und **Add**:
-     ```
-     ch.lernheft.app://auth
-     ```
-     Nur wenn du die App auch am PC im Browser ausprobieren willst, zusätzlich `http://localhost:47830/`.
-   - **Allow public clients (Implicit Grant & PKCE)**: muss auf **Allow** stehen (Standard).
-5. Fertig. Die App bleibt im Status *Development*. Das reicht für dich (bis 50 Konten), eine Freigabe durch Dropbox ist
-   nicht nötig.
-
-Die App darf damit nur auf deine Dateien in Dropbox zugreifen, und nur, nachdem du dich auf dem iPad angemeldet hast.
-Die Anmeldung läuft ohne Geheimnis (PKCE). Dropbox lässt eine Adresse wie `ch.lernheft.app://auth` nur mit diesem
-Verfahren zu. Meldet Dropbox trotzdem „Invalid redirect_uri“, prüfe, ob sie unter Redirect URIs genau so eingetragen ist.
+Siehe [Cloud-Kennung.md](Cloud-Kennung.md): **1a** für OneDrive oder **1b** für Dropbox. Ohne Cloud entfällt der Schritt.
 
 ---
 
@@ -83,8 +32,6 @@ Verfahren zu. Meldet Dropbox trotzdem „Invalid redirect_uri“, prüfe, ob sie
    ```bash
    git clone https://github.com/certain05012/lernheft.git
    ```
-   (GitHub fragt nach Name und Token, weil das Repository privat ist. Alternativ den Ordner `Programm/Quellcode`
-   per USB-Stick kopieren.)
 
 ---
 
@@ -211,7 +158,7 @@ Dann in Xcode **▶**.
 - Sicherung: Logik in `web/sicherung.js`, Zugang zum Ordner im Swift-Modul `ios/App/App/Sicherung.swift` (`LHOrdner`:
   Ordner wählen und als Lesezeichen merken, Teile schreiben, lesen, auflisten, löschen, mit `NSFileCoordinator`),
   angemeldet in `LernheftViewController` (`SceneDelegate.swift`).
-- Im Browser am PC: `npm run entwicklung` › <http://localhost:47830/> (echte Anmeldung, braucht Schritt 1a.6 bzw. die Adresse aus 1b.4) oder
+- Im Browser am PC: `npm run entwicklung` › <http://localhost:47830/> (echte Anmeldung, braucht [Cloud-Kennung.md](Cloud-Kennung.md) 1a.6 bzw. die Adresse aus 1b.4) oder
   `node baue.js && node entwicklung.js attrappe <Kopie eines Lernheft-Ordners>` › die angezeigte Adresse mit
   `?attrappe=…` (nachgebaute OneDrive und Dropbox mit denselben Dateien, ohne Anmeldung; in der Einrichtung wählen).
 - App-Symbol neu: `..\app\node_modules\electron\dist\electron.exe erzeuge-icon.js` (aus `app/build/icon.svg`).

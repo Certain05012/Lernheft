@@ -275,8 +275,10 @@ class LernheftViewController: CAPBridgeViewController, UIPencilInteractionDelega
         view.addInteraction(stift)
     }
 
-    private func meldeStift(_ art: String) {
-        webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('lh-pencil', { detail: '\(art)' }))", completionHandler: nil)
+    // ort: Stelle, über der der Stift gerade schwebt (nur iPads, die das melden), in Punkten der WebView = CSS-Pixel
+    private func meldeStift(_ art: String, _ ort: CGPoint? = nil) {
+        let pos = ort.map { ", pos: [\(Double($0.x)), \(Double($0.y))]" } ?? ""
+        webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('lh-pencil', { detail: { art: '\(art)'\(pos) } }))", completionHandler: nil)
     }
 
     // iPadOS bis 17.4
@@ -284,10 +286,12 @@ class LernheftViewController: CAPBridgeViewController, UIPencilInteractionDelega
 
     // ab iPadOS 17.5 (dann ruft das System nur noch diese auf)
     @available(iOS 17.5, *)
-    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) { meldeStift("doppeltipp") }
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
+        meldeStift("doppeltipp", tap.hoverPose?.location)
+    }
 
     @available(iOS 17.5, *)
     func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
-        if squeeze.phase == .ended { meldeStift("druecken") }
+        if squeeze.phase == .ended { meldeStift("druecken", squeeze.hoverPose?.location) }
     }
 }

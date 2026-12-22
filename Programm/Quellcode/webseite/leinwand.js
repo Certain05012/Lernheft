@@ -3641,6 +3641,9 @@
     L.geste = (name, pos) => {
       const was = Object.assign({}, GESTEN_STANDARD, einst.gesten || {})[name];
       if (!was || was === 'aus' || !GESTEN_AKTIONEN[was]) return;
+      // Gesten am Pencil zählen nicht, solange er schreibt: beim Umgreifen mitten im Strich wechselte sonst das Werkzeug
+      const amStift = name.startsWith('pencil');
+      if (amStift && (stiftUnten || (aktion && !aktion.touch))) return;
       if (textEdit) L.beendeText();
       const zeige = t => { if (window.UI && UI.meldung) UI.meldung(t); };
       if (was === 'rueckgaengig') { if (L.kannRueckgaengig()) { L.rueckgaengig(); zeige('Rückgängig'); } else zeige('Nichts rückgängig zu machen'); }
@@ -3648,7 +3651,11 @@
       else if (was === 'radierer') L.setzeWerkzeug(einst.werkzeug === 'radierer' ? (vorherigesWerkzeug && vorherigesWerkzeug !== 'radierer' ? vorherigesWerkzeug : letztesSchreibwerkzeug) : 'radierer');
       else if (was === 'letztes') L.setzeWerkzeug(vorherigesWerkzeug && vorherigesWerkzeug !== einst.werkzeug ? vorherigesWerkzeug : letztesSchreibwerkzeug);
       else if (['stift', 'marker', 'lasso', 'text', 'hand', 'laser'].includes(was)) L.setzeWerkzeug(was);
-      else {
+      if (amStift && ['radierer', 'letztes', 'stift', 'marker', 'lasso', 'text', 'hand', 'laser'].includes(was)) {
+        // kurz sagen, womit man jetzt schreibt (im Vollbild oder mit eingeklappter Leiste sieht man es sonst nicht)
+        const w = einst.werkzeug;
+        zeige(w === 'radierer' ? 'Radierer' : w === 'notiz' ? 'Haftnotiz' : GESTEN_AKTIONEN[w] || w);
+      } else if (['seite', 'eigenschaften', 'leiste', 'vollbild', 'palette'].includes(was)) {
         // Gesten am Stift (doppelt tippen, zusammendrücken): dort, wo der Stift gerade schwebte
         const beimStift = schwebeOrt && performance.now() - schwebeOrt.t < 4000 ? [schwebeOrt.x, schwebeOrt.y] : null;
         emit('geste', { was, pos: pos || beimStift || [b / 2, h / 2], name });

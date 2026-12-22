@@ -1,6 +1,6 @@
 'use strict';
 // Einstellungen der iPad-App. Die App gleicht mit OneDrive oder Dropbox ab; welche, wählst du beim ersten Start.
-// clientId = "Anwendungs-ID (Client-ID)" aus der App-Registrierung bei Microsoft (Anleitung: ipad/ANLEITUNG.md, Schritt 1a),
+// clientId = "Anwendungs-ID (Client-ID)" aus der App-Registrierung bei Microsoft (Anleitung: Apple/Cloud-Kennung.md, Schritt 1a),
 // dropboxAppKey = "App key" aus der App bei Dropbox (Anleitung, Schritt 1b). Beide sind keine Geheimnisse: sie sagen
 // Microsoft bzw. Dropbox nur, welche App sich anmelden will. Fehlen sie, lassen sie sich auch beim Einrichten unter
 // "Erweitert" eintragen.

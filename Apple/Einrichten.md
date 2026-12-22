@@ -4,8 +4,7 @@ So richtest du die iPad-App ein: Abgleich mit dem PC über **Dropbox** oder **On
 **Sicherung in iCloud Drive**. Die Bilder stammen aus der Testversion am PC (iPad quer); auf deinem iPad sieht es
 genauso aus.
 
-Wie die App überhaupt aufs iPad kommt (Mac mit Xcode, einmalig), steht in
-[`Programm/Quellcode/ipad/ANLEITUNG.md`](../Programm/Quellcode/ipad/ANLEITUNG.md), Schritte 2 und 3.
+Wie die App überhaupt aufs iPad kommt, steht in der [Anleitung für Sideloadly](README.md) (Windows, ohne Mac).
 
 ---
 
@@ -32,23 +31,22 @@ ganz ohne Abgleich.
 
 Damit sich die App anmelden darf, braucht sie eine Kennung. Beide sind kostenlos und kein Geheimnis:
 
-- **Dropbox**: App-Schlüssel (*App key*). Anleitung: [ANLEITUNG.md, Schritt 1b](../Programm/Quellcode/ipad/ANLEITUNG.md#schritt-1b-app-bei-dropbox-eintragen-nur-für-dropbox-einmalig-etwa-5-minuten-am-pc)
+- **Dropbox**: App-Schlüssel (*App key*). Anleitung: [Cloud-Kennung.md, Schritt 1b](Cloud-Kennung.md#schritt-1b-app-bei-dropbox-eintragen-nur-für-dropbox-einmalig-etwa-5-minuten-am-pc)
   (App anlegen mit *Scoped access* und *App folder*, damit sie nur ihren eigenen Ordner sieht, drei Berechtigungen anhaken, Redirect URI `ch.lernheft.app://auth`).
-- **OneDrive**: Anwendungs-ID. Anleitung: [ANLEITUNG.md, Schritt 1a](../Programm/Quellcode/ipad/ANLEITUNG.md#schritt-1a-app-bei-microsoft-eintragen-nur-für-onedrive-einmalig-etwa-5-minuten-am-pc).
+- **OneDrive**: Anwendungs-ID. Anleitung: [Cloud-Kennung.md, Schritt 1a](Cloud-Kennung.md#schritt-1a-app-bei-microsoft-eintragen-nur-für-onedrive-einmalig-etwa-5-minuten-am-pc).
 
-Am einfachsten trägst du sie vor dem Bauen in `Programm/Quellcode/ipad/web/konfig.js` ein (`dropboxAppKey` bzw.
-`clientId`). Du kannst sie aber auch beim ersten Start auf dem iPad eintippen (Schritt 3).
+Du tippst sie beim ersten Start auf dem iPad ein (Schritt 3).
 
 ## Schritt 3: Erster Start auf dem iPad
 
 Beim ersten Start fragt die App, womit sie abgleichen soll.
 
-![Erster Start: OneDrive, Dropbox oder ohne Cloud](bilder/ipad/1-start.png)
+![Erster Start: OneDrive, Dropbox oder ohne Cloud](Bilder/1-start.png)
 
 Fehlt die Kennung noch, steht **Erweitert** offen. Trag dort den **App-Schlüssel** von Dropbox (bzw. die Anwendungs-ID
 von Microsoft) ein. **Ordner in der Cloud** bleibt `Lernheft`, wenn dein Ordner am PC `Dropbox\Apps\<Name der App>\Lernheft` heisst (der App-Ordner ist für das Lernheft die Wurzel).
 
-![Erweitert: Ordner und Kennungen](bilder/ipad/2-erweitert.png)
+![Erweitert: Ordner und Kennungen](Bilder/2-erweitert.png)
 
 Dann **Mit Dropbox anmelden** tippen:
 
@@ -57,12 +55,12 @@ Dann **Mit Dropbox anmelden** tippen:
    neu anlegen lassen.
 3. Der erste Abgleich lädt die Bibliothek (Beschreibungen und Handschrift, das geht schnell):
 
-![Erster Abgleich](bilder/ipad/3-erster-abgleich.png)
+![Erster Abgleich](Bilder/3-erster-abgleich.png)
 
 Danach siehst du deine Bibliothek, dieselbe wie am PC. Die PDFs der Skripte kommen im Hintergrund nach. Lass die App dafür
 eine Weile offen, am besten im WLAN. Ein Skript, dessen PDF noch fehlt, lädt sie beim Öffnen sofort.
 
-![Bibliothek nach dem ersten Abgleich](bilder/ipad/4-bibliothek.png)
+![Bibliothek nach dem ersten Abgleich](Bilder/4-bibliothek.png)
 
 Ab jetzt startet die App sofort, auch ohne Netz.
 
@@ -70,19 +68,19 @@ Ab jetzt startet die App sofort, auch ohne Netz.
 
 Oben rechts **⋯** tippen. Der Eintrag **Dropbox: …** zeigt den Stand (abgeglichen, gleicht ab, offline, bitte anmelden):
 
-![Menü mit dem Stand des Abgleichs](bilder/ipad/5-menue.png)
+![Menü mit dem Stand des Abgleichs](Bilder/5-menue.png)
 
 Antippen öffnet die Übersicht. Dort findest du **Jetzt abgleichen**, die **Fehlerliste** und **Abmelden**.
 Abgeglichen wird sonst von selbst: alle 30 Sekunden, kurz nach jeder Änderung, beim Öffnen und sobald das iPad wieder
 online ist.
 
-![Übersicht Dropbox](bilder/ipad/6-dropbox-dialog.png)
+![Übersicht Dropbox](Bilder/6-dropbox-dialog.png)
 
 ## Schritt 5: Sicherung in iCloud Drive einschalten
 
 In der Übersicht (oder ohne Cloud: ⋯ › **Speicher**) **Sicherung (iCloud) …** tippen:
 
-![Sicherung, noch kein Ordner gewählt](bilder/ipad/7-sicherung-leer.png)
+![Sicherung, noch kein Ordner gewählt](Bilder/7-sicherung-leer.png)
 
 1. **Ordner in iCloud Drive wählen …** tippen. Die Dateien-App öffnet sich.
 2. **iCloud Drive** wählen und einen Ordner `Lernheft-Sicherung` anlegen (im Auswahlfenster über *Neuer Ordner*, je
@@ -92,7 +90,7 @@ In der Übersicht (oder ohne Cloud: ⋯ › **Speicher**) **Sicherung (iCloud) �
 
 Danach zeigt der Dialog den Ordner und die letzte Sicherung:
 
-![Sicherung mit gewähltem Ordner](bilder/ipad/8-sicherung-gewaehlt.png)
+![Sicherung mit gewähltem Ordner](Bilder/8-sicherung-gewaehlt.png)
 
 Ab jetzt sichert die App von selbst: eine Minute nach dem Start, alle 30 Minuten und wenn du die App verlässt.
 In iCloud Drive liegt dann:
@@ -108,7 +106,7 @@ Ohne gewählten Ordner geht es auch von Hand: **Als Datei sichern …** › *In 
 Zum Beispiel auf einem neuen iPad, oder wenn etwas verloren gegangen ist: **Sicherung (iCloud) …** › denselben Ordner
 wählen › **Wiederherstellen …**.
 
-![Wiederherstellen bestätigen](bilder/ipad/9-wiederherstellen.png)
+![Wiederherstellen bestätigen](Bilder/9-wiederherstellen.png)
 
 Die neueste Sicherung wird mit dem Stand auf dem iPad **zusammengeführt**: nichts wird überschrieben oder gelöscht,
 fehlende Dokumente und Seiten kommen zurück, fehlende PDFs aus der Kopie. Ist das iPad mit Dropbox oder OneDrive
