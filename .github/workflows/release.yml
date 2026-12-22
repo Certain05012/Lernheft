@@ -86,8 +86,15 @@ jobs:
   ipad:
     needs: version
     if: needs.version.outputs.bauen == 'true'
-    # Capacitor 8 braucht Xcode 26
-    runs-on: macos-26
+    # Mac-Rechner sind bei GitHub zeitweise knapp: findet sich 15 Minuten lang keiner, bricht der Job ab ("not acquired by
+    # Runner"). Deshalb zwei Arten gleichzeitig, eine genügt. Klappt keine: Actions › Lauf › Re-run failed jobs.
+    # Capacitor 8 braucht Xcode 26.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,7 +108,7 @@ jobs:
           bash baue-ipa.sh "$RUNNER_TEMP/Lernheft.ipa"
       - uses: actions/upload-artifact@v4
         with:
-          name: ipad
+          name: ipad-${{ matrix.mac }}
           path: ${{ runner.temp }}/Lernheft.ipa
           compression-level: 0
           retention-days: 5
@@ -109,6 +116,8 @@ jobs:
 
   veroeffentlichen:
     needs: [version, windows, ipad]
+    # auch wenn eine der beiden Mac-Arten keinen Rechner bekam
+    if: always() && needs.version.outputs.bauen == 'true' && needs.windows.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -124,6 +133,9 @@ jobs:
           path: pakete
       - name: IPA in den Ordner Apple legen
         run: |
+          ipa="$(ls pakete/ipad-*/Lernheft.ipa 2>/dev/null | head -1)"
+          if [ -z "$ipa" ]; then echo "Keine IPA: GitHub hatte keinen Mac frei oder der Bau schlug fehl (siehe Job ipad). Dann: Re-run failed jobs."; exit 1; fi
+          mkdir -p pakete/ipad; cp "$ipa" pakete/ipad/Lernheft.ipa
           cp pakete/ipad/Lernheft.ipa Apple/Lernheft.ipa
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
